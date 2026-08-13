@@ -1,0 +1,456 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAX Function Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14161A;
+    --paper:#EFF1EC;
+    --card:#FFFFFF;
+    --rule:#DDE0E4;
+    --muted:#616A78;
+    --amber:#E9BC1C;
+    --fx:#1B5FD9;
+    --violet:#7A4FD6;
+    --bar:#171A20;
+    --strip:#F4F6FA;
+    --shadow:0 1px 0 rgba(20,22,26,.05), 0 6px 18px -12px rgba(20,22,26,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:150px}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1360px;margin:0 auto;padding:0 22px}
+
+  /* ---------- Masthead ---------- */
+  header.mast{background:var(--bar);color:#fff;padding:34px 0 26px;border-bottom:3px solid var(--amber)}
+  .mast h1{
+    font-family:"Space Grotesk",sans-serif;font-weight:700;
+    font-size:clamp(30px,5.4vw,58px);letter-spacing:-.03em;margin:0;line-height:1;
+  }
+  .mast h1 em{font-style:normal;color:var(--amber)}
+  .kicker{
+    font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.22em;
+    text-transform:uppercase;color:#8A93A3;margin:0 0 12px
+  }
+  .sub{color:#A7AEBB;font-size:14.5px;margin:14px 0 0;max-width:60ch;line-height:1.55}
+
+  /* ---------- Formula bar (signature) ---------- */
+  .fxbar{
+    display:flex;align-items:stretch;margin-top:24px;background:#fff;
+    border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14);
+  }
+  .fxglyph{
+    display:flex;align-items:center;justify-content:center;width:52px;flex:none;
+    background:var(--amber);color:#171A20;
+    font-family:"Space Grotesk",serif;font-style:italic;font-weight:700;font-size:20px;
+    border-right:1px solid rgba(0,0,0,.12)
+  }
+  #q{
+    flex:1;border:0;outline:0;padding:15px 14px;font-size:15px;color:var(--ink);
+    font-family:"JetBrains Mono",monospace;background:transparent;min-width:0
+  }
+  #q::placeholder{color:#98A0AE}
+  .fxcount{
+    display:flex;align-items:center;padding:0 16px;flex:none;
+    font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);
+    border-left:1px solid var(--rule);white-space:nowrap
+  }
+
+  /* ---------- Category rail ---------- */
+  .rail{position:sticky;top:0;z-index:40;background:rgba(239,241,236,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+  .rail .wrap{display:flex;gap:7px;overflow-x:auto;padding-top:11px;padding-bottom:11px;scrollbar-width:thin}
+  .pill{
+    flex:none;border:1px solid var(--rule);background:#fff;border-radius:999px;
+    padding:6px 13px;font-size:12.5px;font-weight:500;color:var(--muted);
+    cursor:pointer;white-space:nowrap;transition:.14s
+  }
+  .pill:hover{border-color:#A9B0BC;color:var(--ink)}
+  .pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  /* ---------- Grid ---------- */
+  main{padding:26px 0 60px}
+  .grid{columns:3;column-gap:20px}
+  @media(max-width:1120px){.grid{columns:2}}
+  @media(max-width:720px){.grid{columns:1}}
+
+  section.cat{
+    break-inside:avoid;background:var(--card);border:1px solid var(--rule);
+    border-radius:8px;margin:0 0 20px;box-shadow:var(--shadow);overflow:hidden
+  }
+  .cathead{padding:14px 16px 12px;border-bottom:1px solid var(--rule);background:linear-gradient(180deg,#fff, #FBFCFD)}
+  .tab{
+    display:inline-block;background:var(--amber);color:#14161A;
+    font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:14px;
+    letter-spacing:-.01em;padding:3px 10px;border-radius:4px
+  }
+  .cathead p{margin:9px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+
+  .fn{padding:11px 16px;border-top:1px solid #EEF0F3}
+  .fn:first-of-type{border-top:0}
+  .fn:target,.fn.hit{background:#FFFBEB}
+  .name{
+    font-family:"JetBrains Mono",monospace;font-weight:600;font-size:12.5px;
+    letter-spacing:.01em;color:var(--ink);margin:0
+  }
+  .desc{margin:4px 0 7px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+  .syn{
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;line-height:1.55;
+    background:var(--strip);border:1px solid #E7EBF1;border-left:2px solid var(--amber);
+    border-radius:3px;padding:7px 9px;cursor:copy;position:relative;
+    word-break:break-word;color:#2B313B
+  }
+  .syn:hover{background:#EDF1F7}
+  .syn i{font-style:normal}
+  .syn i.f{color:var(--fx);font-weight:600}
+  .syn i.o{color:var(--violet)}
+  .syn i.p{color:#94A0B2}
+  .syn i.s{color:#137A4A}
+
+  .empty{display:none;text-align:center;padding:70px 0;color:var(--muted)}
+  .empty b{display:block;font-family:"Space Grotesk";font-size:19px;color:var(--ink);margin-bottom:6px}
+
+  footer{border-top:1px solid var(--rule);padding:22px 0 46px;font-size:12.5px;color:var(--muted)}
+  footer a{color:var(--fx);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  kbd{
+    font-family:"JetBrains Mono",monospace;font-size:10.5px;background:#fff;
+    border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:var(--ink)
+  }
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
+    background:var(--ink);color:#fff;padding:9px 16px;border-radius:6px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.18s;z-index:90
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  :focus-visible{outline:2px solid var(--fx);outline-offset:2px}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+  @media print{
+    .rail,.fxbar,footer,.toast{display:none}
+    body{background:#fff}
+    header.mast{background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 12px}
+    .mast h1 em{color:#000}.sub,.kicker{color:#444}
+    .grid{columns:3;column-gap:10px}
+    section.cat{box-shadow:none;border-color:#bbb}
+    .syn{background:#fff}
+    @page{margin:10mm}
+  }
+</style>
+
+<header class="mast">
+  <div class="wrap">
+    <p class="kicker">Power BI · Analysis Services · Power Pivot</p>
+    <h1>DAX <em>Function</em> Reference</h1>
+    <p class="sub">Every function you'll actually reach for, grouped by what it does to filter context. Type in the formula bar to filter — search matches names, descriptions and syntax.</p>
+    <div class="fxbar">
+      <div class="fxglyph" aria-hidden="true">fx</div>
+      <input id="q" type="search" placeholder="SUMX, running total, remove filters…" aria-label="Filter functions">
+      <div class="fxcount" id="count"></div>
+    </div>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Categories"><div class="wrap" id="pills"></div></nav>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty"><b>No match</b>Try a shorter term — "rank", "date", "blank".</div>
+</main>
+
+<footer class="wrap">
+  Click any syntax line to copy it. Press <kbd>/</kbd> to jump to the formula bar, <kbd>Esc</kbd> to clear.
+  Official docs: <a href="https://learn.microsoft.com/en-us/dax/" target="_blank" rel="noopener">learn.microsoft.com/dax</a> ·
+  <a href="#" onclick="window.print();return false">Print / save as PDF</a>
+</footer>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+const DATA=[
+{k:"Aggregation",note:"Collapse a column of values into one number. No row-by-row evaluation.",f:[
+["SUM","Adds all the numbers in a column.","SUM(<Column>)"],
+["AVERAGE","Arithmetic mean of all numbers in a column.","AVERAGE(<Column>)"],
+["MIN","Smallest numeric, date or text value in a column.","MIN(<Column>)  |  MIN(<Expr1>, <Expr2>)"],
+["MAX","Largest numeric, date or text value in a column.","MAX(<Column>)  |  MAX(<Expr1>, <Expr2>)"],
+["MINA / MAXA","Like MIN/MAX but counts logicals — TRUE as 1, FALSE and text as 0.","MINA(<Column>)"],
+["COUNT","Counts rows where the column holds a non-blank value.","COUNT(<Column>)"],
+["COUNTA","Counts non-blank values of any type, including logicals.","COUNTA(<Column>)"],
+["COUNTBLANK","Counts the blank rows in a column.","COUNTBLANK(<Column>)"],
+["COUNTROWS","Counts rows in a table — the safest row counter.","COUNTROWS(<Table>)"],
+["DISTINCTCOUNT","Counts distinct values, treating blank as its own value.","DISTINCTCOUNT(<Column>)"],
+["DISTINCTCOUNTNOBLANK","Counts distinct values but ignores blank.","DISTINCTCOUNTNOBLANK(<Column>)"],
+["APPROXIMATEDISTINCTCOUNT","Estimated distinct count — much cheaper on huge columns.","APPROXIMATEDISTINCTCOUNT(<Column>)"],
+["DIVIDE","Safe division: returns the alternate result instead of an error on divide-by-zero.","DIVIDE(<Numerator>, <Denominator>, [<Alternate>])"],
+["PRODUCT","Multiplies all numbers in a column together.","PRODUCT(<Column>)"],
+["MEDIAN","Middle value of a column.","MEDIAN(<Column>)"],
+["PERCENTILE.INC / .EXC","Kth percentile, inclusive or exclusive of the 0 and 1 endpoints.","PERCENTILE.INC(<Column>, <k>)"],
+["STDEV.P / STDEV.S","Standard deviation of a whole population or a sample.","STDEV.S(<Column>)"],
+["VAR.P / VAR.S","Variance of a whole population or a sample.","VAR.S(<Column>)"],
+["GEOMEAN","Geometric mean — use for growth rates and ratios.","GEOMEAN(<Column>)"]]},
+
+{k:"Iterators",note:"The X functions. Evaluate an expression row by row over a table, then aggregate the results.",f:[
+["SUMX","Sums an expression evaluated for each row of a table.","SUMX(<Table>, <Expression>)"],
+["AVERAGEX","Averages an expression evaluated for each row.","AVERAGEX(<Table>, <Expression>)"],
+["MINX / MAXX","Lowest or highest result of a row-level expression.","MAXX(<Table>, <Expression>, [<Variant>])"],
+["COUNTX","Counts rows where the expression returns a non-blank value.","COUNTX(<Table>, <Expression>)"],
+["COUNTAX","Counts non-blank results of any type, including logicals.","COUNTAX(<Table>, <Expression>)"],
+["PRODUCTX","Multiplies the row-level results together.","PRODUCTX(<Table>, <Expression>)"],
+["MEDIANX","Median of an expression evaluated per row.","MEDIANX(<Table>, <Expression>)"],
+["GEOMEANX","Geometric mean of a row-level expression.","GEOMEANX(<Table>, <Expression>)"],
+["CONCATENATEX","Joins row-level results into one string with a delimiter.","CONCATENATEX(<Table>, <Expr>, [<Delim>], [<OrderBy>], [<Order>])"],
+["RANKX","Ranks the current row's value against every row of a table.","RANKX(<Table>, <Expr>, [<Value>], [<Order>], [<Ties>])"],
+["PERCENTILEX.INC / .EXC","Percentile of a row-level expression.","PERCENTILEX.INC(<Table>, <Expr>, <k>)"],
+["STDEVX.P / STDEVX.S","Standard deviation of a row-level expression.","STDEVX.S(<Table>, <Expression>)"],
+["VARX.P / VARX.S","Variance of a row-level expression.","VARX.S(<Table>, <Expression>)"]]},
+
+{k:"Filter context",note:"Read, replace or clear the filters a measure is being evaluated under. This is where DAX is won or lost.",f:[
+["CALCULATE","Evaluates an expression in a filter context you modify. The core DAX function.","CALCULATE(<Expression>, [<Filter1>], [<Filter2>], …)"],
+["CALCULATETABLE","Same as CALCULATE, but returns a table instead of a scalar.","CALCULATETABLE(<Table>, [<Filter1>], …)"],
+["FILTER","Returns the subset of a table that satisfies a condition.","FILTER(<Table>, <Condition>)"],
+["ALL","Removes all filters from a table or from specific columns.","ALL(<Table> | <Column1>, [<Column2>], …)"],
+["ALLEXCEPT","Removes every filter on a table except the columns you list.","ALLEXCEPT(<Table>, <Column1>, [<Column2>], …)"],
+["ALLSELECTED","Keeps outside filters such as slicers, drops filters coming from inside the visual.","ALLSELECTED([<Table> | <Column>], …)"],
+["ALLNOBLANKROW","Ignores filters and the blank row added by an invalid relationship.","ALLNOBLANKROW(<Table> | <Column>, …)"],
+["ALLCROSSFILTERED","Clears filters on a table and on everything cross-filtering it.","ALLCROSSFILTERED(<Table>)"],
+["REMOVEFILTERS","Modern, readable alias for ALL when used inside CALCULATE.","REMOVEFILTERS([<Table> | <Column>], …)"],
+["KEEPFILTERS","Intersects your filter with the existing one instead of overwriting it.","KEEPFILTERS(<Expression>)"],
+["LOOKUPVALUE","Fetches one value from a column matching search conditions.","LOOKUPVALUE(<Result>, <Search1>, <Value1>, …, [<Alternate>])"],
+["SELECTEDVALUE","Returns the single filtered value, or a fallback when zero or many.","SELECTEDVALUE(<Column>, [<Alternate>])"],
+["VALUES","Distinct values of a column in the current context, plus the blank row.","VALUES(<Column> | <Table>)"],
+["DISTINCT","Distinct values without the blank row.","DISTINCT(<Column> | <Table>)"],
+["FILTERS","Returns the values that are directly filtering a column.","FILTERS(<Column>)"],
+["EARLIER / EARLIEST","Reaches the outer row context. Legacy — prefer VAR.","EARLIER(<Column>, [<Number>])"],
+["ISONORAFTER","Emulates a SQL start-at clause for sorted comparisons.","ISONORAFTER(<Value>, <Value>, [<Order>], …)"]]},
+
+{k:"Table manipulation",note:"Functions that return a table. Use them as CALCULATE filters, as variables, or in DAX queries.",f:[
+["ADDCOLUMNS","Adds calculated columns to an existing table.","ADDCOLUMNS(<Table>, <Name>, <Expr>, …)"],
+["SUMMARIZE","Groups a table and adds summary columns. Use for grouping only.","SUMMARIZE(<Table>, <GroupBy1>, …, [<Name>, <Expr>], …)"],
+["SUMMARIZECOLUMNS","Groups across tables with filters — the engine's preferred query shape.","SUMMARIZECOLUMNS(<GroupBy>, …, [<Filter>], <Name>, <Expr>, …)"],
+["GROUPBY","Groups without an implicit CALCULATE; pairs with CURRENTGROUP.","GROUPBY(<Table>, [<GroupBy>], …, <Name>, <Expr>)"],
+["CURRENTGROUP","Refers to the rows of the current GROUPBY partition.","CURRENTGROUP()"],
+["SELECTCOLUMNS","Returns a table with only the columns you name.","SELECTCOLUMNS(<Table>, <Name>, <Expr>, …)"],
+["ROW","Builds a single-row table from name and expression pairs.","ROW(<Name>, <Expr>, …)"],
+["DATATABLE","Declares an inline table with typed columns and literal rows.","DATATABLE(<Name>, <Type>, …, {{<val>, …}, …})"],
+["GENERATE / GENERATEALL","Cross-applies table2 for each row of table1; ALL keeps unmatched rows.","GENERATE(<Table1>, <Table2>)"],
+["GENERATESERIES","Single-column table of values at a fixed increment.","GENERATESERIES(<Start>, <End>, [<Increment>])"],
+["CROSSJOIN","Cartesian product of two or more tables.","CROSSJOIN(<Table1>, <Table2>, …)"],
+["UNION","Stacks tables vertically, keeping duplicates.","UNION(<Table1>, <Table2>, …)"],
+["INTERSECT","Rows present in both tables.","INTERSECT(<LeftTable>, <RightTable>)"],
+["EXCEPT","Rows in the left table that are not in the right one.","EXCEPT(<LeftTable>, <RightTable>)"],
+["NATURALINNERJOIN","Inner join on columns sharing a name and a relationship.","NATURALINNERJOIN(<LeftTable>, <RightTable>)"],
+["NATURALLEFTOUTERJOIN","Left outer join on matching columns.","NATURALLEFTOUTERJOIN(<LeftTable>, <RightTable>)"],
+["TREATAS","Applies a table's values as a filter on unrelated columns — a virtual relationship.","TREATAS(<Table>, <Column1>, …)"],
+["TOPN","Top N rows of a table by an ordering expression.","TOPN(<N>, <Table>, [<OrderBy>], [<Order>], …)"],
+["SAMPLE","Returns a sample of N rows spread across the ordering.","SAMPLE(<N>, <Table>, <OrderBy>, [<Order>], …)"],
+["SUBSTITUTEWITHINDEX","Replaces join columns with a positional index for matrix visuals.","SUBSTITUTEWITHINDEX(<Table>, <IndexName>, <Source>, …)"],
+["DETAILROWS","Returns the detail rows expression defined on a measure.","DETAILROWS(<Measure>)"]]},
+
+{k:"Time intelligence",note:"Shift, extend or reset the date filter. All of these need a marked date table with contiguous dates.",f:[
+["DATEADD","Shifts the dates in context back or forward by an interval.","DATEADD(<Dates>, <NumberOfIntervals>, <Interval>)"],
+["DATESBETWEEN","Dates between an explicit start and end, inclusive.","DATESBETWEEN(<Dates>, <Start>, <End>)"],
+["DATESINPERIOD","A window of dates starting at a date and running N intervals.","DATESINPERIOD(<Dates>, <StartDate>, <N>, <Interval>)"],
+["DATESYTD / QTD / MTD","The dates from the start of the year, quarter or month to now.","DATESYTD(<Dates>, [<YearEndDate>])"],
+["TOTALYTD / QTD / MTD","Evaluates an expression over the year, quarter or month to date.","TOTALYTD(<Expr>, <Dates>, [<Filter>], [<YearEndDate>])"],
+["SAMEPERIODLASTYEAR","The same set of dates shifted back one year.","SAMEPERIODLASTYEAR(<Dates>)"],
+["PARALLELPERIOD","A whole shifted period — full months, quarters or years.","PARALLELPERIOD(<Dates>, <N>, <Interval>)"],
+["PREVIOUSDAY / MONTH / QUARTER / YEAR","The complete preceding day, month, quarter or year.","PREVIOUSMONTH(<Dates>)"],
+["NEXTDAY / MONTH / QUARTER / YEAR","The complete following day, month, quarter or year.","NEXTQUARTER(<Dates>)"],
+["FIRSTDATE / LASTDATE","First or last date in the current context, as a one-row table.","LASTDATE(<Dates>)"],
+["FIRSTNONBLANK / LASTNONBLANK","First or last value where an expression is not blank.","LASTNONBLANK(<Column>, <Expression>)"],
+["STARTOFMONTH / QUARTER / YEAR","First date of the month, quarter or year in context.","STARTOFYEAR(<Dates>, [<YearEndDate>])"],
+["ENDOFMONTH / QUARTER / YEAR","Last date of the month, quarter or year in context.","ENDOFMONTH(<Dates>)"],
+["OPENINGBALANCEMONTH / QUARTER / YEAR","Value evaluated at the last date before the period — for stock measures.","OPENINGBALANCEMONTH(<Expr>, <Dates>, [<Filter>])"],
+["CLOSINGBALANCEMONTH / QUARTER / YEAR","Value evaluated at the last date of the period.","CLOSINGBALANCEYEAR(<Expr>, <Dates>, [<Filter>], [<YearEnd>])"],
+["CALENDAR","Builds a date table between two dates.","CALENDAR(<StartDate>, <EndDate>)"],
+["CALENDARAUTO","Builds a date table covering every date found in the model.","CALENDARAUTO([<FiscalYearEndMonth>])"]]},
+
+{k:"Date & time",note:"Parse, build and pull parts out of date and datetime values.",f:[
+["DATE","Builds a date from year, month and day numbers.","DATE(<Year>, <Month>, <Day>)"],
+["DATEDIFF","Counts interval boundaries crossed between two dates.","DATEDIFF(<Date1>, <Date2>, <Interval>)"],
+["DATEVALUE","Converts a date written as text into a datetime.","DATEVALUE(<DateText>)"],
+["YEAR / MONTH / DAY","Extracts the year, month or day number from a date.","MONTH(<Date>)"],
+["QUARTER","Returns the quarter number, 1 to 4.","QUARTER(<Date>)"],
+["HOUR / MINUTE / SECOND","Extracts the time part from a datetime.","HOUR(<Datetime>)"],
+["TIME","Builds a time value from hour, minute and second.","TIME(<Hour>, <Minute>, <Second>)"],
+["TIMEVALUE","Converts a time written as text into a time value.","TIMEVALUE(<TimeText>)"],
+["NOW / TODAY","Current datetime, or today's date at midnight.","NOW()  |  TODAY()"],
+["UTCNOW / UTCTODAY","Current datetime or date in UTC.","UTCNOW()  |  UTCTODAY()"],
+["EDATE","The date N months before or after a date.","EDATE(<StartDate>, <Months>)"],
+["EOMONTH","Last day of the month N months from a date.","EOMONTH(<StartDate>, <Months>)"],
+["WEEKDAY","Day of week as a number, 1 to 7, in your chosen convention.","WEEKDAY(<Date>, [<ReturnType>])"],
+["WEEKNUM","Week number within the year.","WEEKNUM(<Date>, [<ReturnType>])"],
+["YEARFRAC","The fraction of a year between two dates.","YEARFRAC(<StartDate>, <EndDate>, [<Basis>])"],
+["NETWORKDAYS","Working days between two dates, minus weekends and holidays.","NETWORKDAYS(<Start>, <End>, [<Weekend>], [<Holidays>])"]]},
+
+{k:"Logical",note:"Branching, coalescing and boolean algebra.",f:[
+["IF","Returns one value when a condition is TRUE, another when it isn't.","IF(<Test>, <ResultIfTrue>, [<ResultIfFalse>])"],
+["IF.EAGER","Same as IF but always evaluates both branches — sometimes faster.","IF.EAGER(<Test>, <ResultIfTrue>, [<ResultIfFalse>])"],
+["IFERROR","Returns a fallback when the expression errors.","IFERROR(<Value>, <ValueIfError>)"],
+["SWITCH","Matches an expression against a list of values. Use SWITCH(TRUE(), …) for ranges.","SWITCH(<Expr>, <Value>, <Result>, …, [<Else>])"],
+["AND / OR","Boolean AND and OR over exactly two arguments. Operators && and || take more.","AND(<Logical1>, <Logical2>)"],
+["NOT","Flips TRUE to FALSE and back.","NOT(<Logical>)"],
+["COALESCE","Returns the first argument that isn't blank.","COALESCE(<Expr1>, <Expr2>, …)"],
+["TRUE / FALSE","The logical constants.","TRUE()  |  FALSE()"],
+["BLANK","Returns a blank. Blanks are ignored by aggregations.","BLANK()"]]},
+
+{k:"Text",note:"Build, cut and reformat strings.",f:[
+["CONCATENATE","Joins exactly two strings. The & operator is usually easier.","CONCATENATE(<Text1>, <Text2>)"],
+["COMBINEVALUES","Joins values with a delimiter, optimised for building join keys.","COMBINEVALUES(<Delimiter>, <Expr1>, <Expr2>, …)"],
+["LEFT / RIGHT","First or last N characters of a string.","LEFT(<Text>, <NumChars>)"],
+["MID","N characters starting at a position.","MID(<Text>, <Start>, <NumChars>)"],
+["LEN","Number of characters in a string.","LEN(<Text>)"],
+["FIND","Case-sensitive position of one string inside another.","FIND(<Find>, <Within>, [<Start>], [<NotFound>])"],
+["SEARCH","Case-insensitive position, wildcards allowed.","SEARCH(<Find>, <Within>, [<Start>], [<NotFound>])"],
+["REPLACE","Replaces characters by position with new text.","REPLACE(<Old>, <Start>, <NumChars>, <New>)"],
+["SUBSTITUTE","Replaces occurrences of a substring with new text.","SUBSTITUTE(<Text>, <Old>, <New>, [<Instance>])"],
+["TRIM","Removes leading, trailing and repeated inner spaces.","TRIM(<Text>)"],
+["UPPER / LOWER / PROPER","Changes case to upper, lower or title case.","PROPER(<Text>)"],
+["REPT","Repeats text a number of times — handy for in-cell bars.","REPT(<Text>, <NumTimes>)"],
+["FORMAT","Converts a value to text using a format string.","FORMAT(<Value>, <FormatString>, [<LocaleName>])"],
+["VALUE","Converts a numeric string into a number.","VALUE(<Text>)"],
+["EXACT","Case-sensitive comparison of two strings.","EXACT(<Text1>, <Text2>)"],
+["UNICHAR / UNICODE","Character from a code point, or the code point of a character.","UNICHAR(<Number>)  |  UNICODE(<Text>)"]]},
+
+{k:"Math & statistical",note:"Rounding, powers and number shaping.",f:[
+["ABS","Absolute value, sign removed.","ABS(<Number>)"],
+["SIGN","Returns 1, 0 or -1 depending on the sign.","SIGN(<Number>)"],
+["ROUND / ROUNDUP / ROUNDDOWN","Rounds to N digits: nearest, always up, or always down.","ROUND(<Number>, <NumDigits>)"],
+["MROUND","Rounds to the nearest multiple of a number.","MROUND(<Number>, <Multiple>)"],
+["CEILING / FLOOR","Rounds up or down to a multiple of significance.","CEILING(<Number>, <Significance>)"],
+["ISO.CEILING","Rounds up following the ISO convention.","ISO.CEILING(<Number>, [<Significance>])"],
+["INT / TRUNC","Drops the decimal part; INT rounds down, TRUNC cuts toward zero.","INT(<Number>)  |  TRUNC(<Number>, [<Digits>])"],
+["FIXED","Rounds and returns the result as formatted text.","FIXED(<Number>, [<Decimals>], [<NoCommas>])"],
+["MOD / QUOTIENT","Remainder, or the integer part of a division.","MOD(<Number>, <Divisor>)"],
+["POWER / SQRT","Raises to a power, or takes the square root.","POWER(<Number>, <Power>)  |  SQRT(<Number>)"],
+["EXP / LN / LOG / LOG10","Exponential and logarithms in base e, any base, or base 10.","LOG(<Number>, [<Base>])"],
+["FACT","Factorial of a number.","FACT(<Number>)"],
+["EVEN / ODD","Rounds away from zero to the next even or odd integer.","EVEN(<Number>)"],
+["GCD / LCM","Greatest common divisor or least common multiple.","GCD(<Number1>, <Number2>, …)"],
+["PI","The constant pi.","PI()"],
+["RAND / RANDBETWEEN","Random decimal between 0 and 1, or a random integer in a range.","RANDBETWEEN(<Bottom>, <Top>)"],
+["CURRENCY / CONVERT","Casts a value to currency, or to a named data type.","CONVERT(<Expression>, <Datatype>)"],
+["COMBIN / COMBINA","Number of combinations, without or with repetition.","COMBIN(<Number>, <NumberChosen>)"]]},
+
+{k:"Window & ranking",note:"Compare a row to its neighbours. The window family works inside visuals without extra table scans.",f:[
+["RANKX","Ranks the current value against an expression over a table.","RANKX(<Table>, <Expr>, [<Value>], [<Order>], [<Ties>])"],
+["RANK","Ranks a row within a partition, using the visual's own ordering.","RANK([<Ties>], [<Relation>], [<OrderBy>], [<Blanks>], [<PartitionBy>])"],
+["ROWNUMBER","Position of the current row within a partition, no ties.","ROWNUMBER([<Relation>], [<OrderBy>], [<Blanks>], [<PartitionBy>])"],
+["OFFSET","Jumps N rows forward or back from the current row.","OFFSET(<Delta>, [<Relation>], [<OrderBy>], [<Blanks>], [<PartitionBy>])"],
+["INDEX","Returns the row at an absolute position in a partition.","INDEX(<Position>, [<Relation>], [<OrderBy>], …)"],
+["WINDOW","Returns a slice of rows between two positions — the general window.","WINDOW(<From>, <FromType>, <To>, <ToType>, [<Relation>], [<OrderBy>], …)"],
+["MOVINGAVERAGE","Average over a sliding window of rows.","MOVINGAVERAGE(<Relation>, <Expr>, <NumIntervals>, …)"],
+["RUNNINGSUM","Cumulative sum over an ordered partition.","RUNNINGSUM(<Relation>, <Expr>, [<OrderBy>], [<PartitionBy>], …)"],
+["ORDERBY / PARTITIONBY / MATCHBY","Modifiers that define ordering, partitions and row identity for window functions.","ORDERBY(<Expression>, [<Order>], …)"]]},
+
+{k:"Relationships",note:"Move across relationships, or bend them for one calculation.",f:[
+["RELATED","Pulls a value from the one side of a relationship into a row context.","RELATED(<Column>)"],
+["RELATEDTABLE","Returns the related rows on the many side as a table.","RELATEDTABLE(<Table>)"],
+["USERELATIONSHIP","Activates an inactive relationship inside CALCULATE.","USERELATIONSHIP(<Column1>, <Column2>)"],
+["CROSSFILTER","Sets the cross-filter direction for one calculation.","CROSSFILTER(<Column1>, <Column2>, <Direction>)"],
+["PATH","Builds the ancestor chain for a parent-child hierarchy.","PATH(<ChildID>, <ParentID>)"],
+["PATHITEM / PATHITEMREVERSE","Returns the Nth item of a path, from the top or the bottom.","PATHITEM(<Path>, <Position>, [<Type>])"],
+["PATHLENGTH","Number of levels in a path.","PATHLENGTH(<Path>)"],
+["PATHCONTAINS","Tests whether an item appears anywhere in a path.","PATHCONTAINS(<Path>, <Item>)"]]},
+
+{k:"Information",note:"Ask the engine what it currently knows about a value, a filter or the user.",f:[
+["ISBLANK","TRUE when a value is blank.","ISBLANK(<Value>)"],
+["ISERROR","TRUE when an expression errors.","ISERROR(<Value>)"],
+["ISNUMBER / ISTEXT / ISNONTEXT","Type checks on a value.","ISNUMBER(<Value>)"],
+["ISLOGICAL","TRUE when the value is TRUE or FALSE.","ISLOGICAL(<Value>)"],
+["ISEVEN / ISODD","Parity check on a number.","ISEVEN(<Number>)"],
+["ISEMPTY","TRUE when a table has no rows.","ISEMPTY(<Table>)"],
+["ISFILTERED","TRUE when a column is filtered directly.","ISFILTERED(<Column> | <Table>)"],
+["ISCROSSFILTERED","TRUE when a column is filtered through a relationship.","ISCROSSFILTERED(<Column> | <Table>)"],
+["ISINSCOPE","TRUE when the column is a grouping level of the current row — use for totals.","ISINSCOPE(<Column>)"],
+["HASONEVALUE","TRUE when exactly one value is in context.","HASONEVALUE(<Column>)"],
+["HASONEFILTER","TRUE when exactly one value is filtered directly.","HASONEFILTER(<Column>)"],
+["CONTAINS / CONTAINSROW","TRUE when a table holds a matching row.","CONTAINS(<Table>, <Column>, <Value>, …)"],
+["CONTAINSSTRING / …EXACT","Substring test, case-insensitive or case-sensitive, wildcards allowed.","CONTAINSSTRING(<Within>, <Find>)"],
+["SELECTEDMEASURE / …NAME","Refers to the measure a calculation item is modifying, or its name.","SELECTEDMEASURE()"],
+["ISSELECTEDMEASURE","TRUE when the measure in scope is one of those listed.","ISSELECTEDMEASURE(<Measure1>, …)"],
+["USERNAME / USERPRINCIPALNAME","The current user's domain login or UPN — used in row-level security.","USERPRINCIPALNAME()"],
+["CUSTOMDATA","The CustomData value passed in the connection string.","CUSTOMDATA()"],
+["ERROR","Raises an error with your own message.","ERROR(<Message>)"]]},
+
+{k:"Query & structure",note:"Keywords that shape a measure or a DAX query. Not functions, but you can't write DAX without them.",f:[
+["VAR … RETURN","Stores a result once, reuses it, and makes long measures readable.","VAR <Name> = <Expr>  RETURN <Expr>"],
+["EVALUATE","Runs a table expression. Every DAX query needs one.","EVALUATE <Table>"],
+["DEFINE","Declares measures, columns, tables or variables for a query.","DEFINE MEASURE <Table>[<Name>] = <Expr>"],
+["ORDER BY / START AT","Sorts query output and sets a starting point for paging.","ORDER BY <Expr> ASC | DESC"],
+["Operators","&& is AND, || is OR, IN tests a list, & joins text.","<Expr> IN {<Value1>, <Value2>}"]]}
+];
+
+const grid=document.getElementById('grid'),pills=document.getElementById('pills'),
+      q=document.getElementById('q'),count=document.getElementById('count'),
+      empty=document.getElementById('empty'),toast=document.getElementById('toast');
+let active='All';
+
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function hl(s){
+  return esc(s)
+    .replace(/\b([A-Z][A-Z0-9_.]{1,})\b(?=\s*\()/g,'<i class="f">$1</i>')
+    .replace(/(&lt;[^&]*?&gt;)/g,'<i class="o">$1</i>')
+    .replace(/([(),|{}])/g,'<i class="p">$1</i>')
+    .replace(/(\[|\])/g,'<i class="s">$1</i>');
+}
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+
+function build(){
+  grid.innerHTML=DATA.map(c=>`
+    <section class="cat" data-cat="${c.k}" id="${slug(c.k)}">
+      <div class="cathead"><span class="tab">${c.k}</span><p>${c.note}</p></div>
+      ${c.f.map(f=>`<article class="fn" data-t="${(f[0]+' '+f[1]+' '+f[2]).toLowerCase()}">
+        <p class="name">${f[0]}</p>
+        <p class="desc">${f[1]}</p>
+        <div class="syn" tabindex="0" role="button" data-raw="${f[2].replace(/"/g,'&quot;')}">${hl(f[2])}</div>
+      </article>`).join('')}
+    </section>`).join('');
+
+  pills.innerHTML=['All',...DATA.map(c=>c.k)].map(k=>
+    `<button class="pill" data-k="${k}" aria-pressed="${k==='All'}">${k}</button>`).join('');
+}
+
+function apply(){
+  const t=q.value.trim().toLowerCase();let shown=0,total=0;
+  document.querySelectorAll('section.cat').forEach(sec=>{
+    const catOk = active==='All' || sec.dataset.cat===active;
+    let vis=0;
+    sec.querySelectorAll('.fn').forEach(fn=>{
+      total++;
+      const ok = catOk && (!t || fn.dataset.t.includes(t));
+      fn.style.display=ok?'':'none';
+      fn.classList.toggle('hit',!!(ok&&t));
+      if(ok){vis++;shown++;}
+    });
+    sec.style.display=vis?'':'none';
+  });
+  count.textContent=`${shown} / ${total}`;
+  empty.style.display=shown?'none':'block';
+}
+
+build();apply();
+
+q.addEventListener('input',apply);
+pills.addEventListener('click',e=>{
+  const b=e.target.closest('.pill');if(!b)return;
+  active=b.dataset.k;
+  pills.querySelectorAll('.pill').forEach(p=>p.setAttribute('aria-pressed',p===b));
+  apply();window.scrollTo({top:document.querySelector('main').offsetTop-130});
+});
+document.addEventListener('click',e=>{const s=e.target.closest('.syn');if(s)copy(s)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();q.select()}
+  if(e.key==='Escape'&&document.activeElement===q){q.value='';apply()}
+  if(e.key==='Enter'&&document.activeElement.classList.contains('syn'))copy(document.activeElement);
+});
+function copy(el){
+  const txt=el.dataset.raw;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject())
+    .then(()=>flash('Copied to clipboard')).catch(()=>flash('Select and copy manually'));
+}
+let tid;function flash(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tid);tid=setTimeout(()=>toast.classList.remove('on'),1400)}
+</script>
